@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carl Stahl - Calibration Management System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #1e40af;
+        --primary-dark: #1e3a8a;
+        --primary-light: #3b82f6;
+        --accent: #2563eb;
+        --bg-main: #eff6ff;
+        --bg-secondary: #dbeafe;
+        --bg-card: #ffffff;
+        --text-primary: #1e3a8a;
+        --text-secondary: #1e40af;
+        --text-muted: #6b7280;
+        --border: #bfdbfe;
+        --border-hover: #93c5fd;
+        --shadow-sm: 0 1px 2px 0 rgba(30, 64, 175, 0.05);
+        --shadow: 0 1px 3px 0 rgba(30, 64, 175, 0.1),
+          0 1px 2px -1px rgba(30, 64, 175, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(30, 64, 175, 0.1),
+          0 2px 4px -2px rgba(30, 64, 175, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(30, 64, 175, 0.1),
+          0 4px 6px -4px rgba(30, 64, 175, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(30, 64, 175, 0.1),
+          0 8px 10px -6px rgba(30, 64, 175, 0.1);
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg-main);
+        color: var(--text-primary);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100vh;
+        background: var(--bg-card);
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        z-index: 100;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .sidebar-header {
+        padding: 24px 20px;
+        border-bottom: 2px solid var(--border);
+        background: linear-gradient(
+          180deg,
+          var(--bg-card) 0%,
+          var(--bg-main) 100%
+        );
+      }
+
+      .logo-wrapper {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+
+      .logo {
+        max-width: 170px;
+        height: auto;
+      }
+
+      .system-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        color: white;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-menu {
+        padding: 24px 0;
+      }
+
+      .nav-group {
+        margin-bottom: 32px;
+      }
+
+      .nav-group-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        padding: 0 20px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-group-title::before {
+        content: "";
+        width: 3px;
+        height: 12px;
+        background: linear-gradient(
+          180deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        border-radius: 2px;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        position: relative;
+      }
+
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        right: 20px;
+        width: 6px;
+        height: 6px;
+        background: var(--primary);
+        border-radius: 50%;
+        opacity: 0;
+        transform: scale(0);
+        transition: all 0.2s ease;
+      }
+
+      .nav-link:hover {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        padding-left: 24px;
+      }
+
+      .nav-link:hover::after {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .nav-link.active {
+        background: linear-gradient(
+          90deg,
+          var(--bg-secondary) 0%,
+          transparent 100%
+        );
+        color: var(--primary);
+        border-left-color: var(--primary);
+        font-weight: 600;
+      }
+
+      .nav-link.active::after {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .nav-icon {
+        font-size: 18px;
+        width: 20px;
+        text-align: center;
+        filter: grayscale(0.3);
+      }
+
+      .nav-link:hover .nav-icon,
+      .nav-link.active .nav-icon {
+        filter: grayscale(0);
+      }
+
+      /* Main Content */
+      .main-wrapper {
+        margin-left: 260px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        background: var(--bg-card);
+        border-bottom: 2px solid var(--border);
+        padding: 20px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .topbar-left {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .topbar-left h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+      }
+
+      .topbar-subtitle {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .topbar-right {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #ede7f3 0%, #f8f5ff 100%);
+        border: 1px solid var(--border-hover);
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--primary);
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(0.95);
+        }
+      }
+
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: var(--shadow-md);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .user-avatar:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-lg);
+      }
+
+      /* Content Area */
+      .content {
+        flex: 1;
+        padding: 32px;
+        max-width: 1600px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .page-header {
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .page-header-left h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+        letter-spacing: -0.5px;
+      }
+
+      .page-header-left p {
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+
+      .stats-bar {
+        display: flex;
+        gap: 24px;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 4px;
+      }
+
+      /* Grid System */
+      .module-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 24px;
+      }
+
+      /* Module Cards */
+      .module-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .module-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+      }
+
+      .module-card:hover {
+        box-shadow: var(--shadow-xl);
+        transform: translateY(-6px);
+        border-color: var(--border-hover);
+      }
+
+      .module-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .module-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+
+      .module-icon-box {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        box-shadow: 0 8px 16px rgba(5, 150, 105, 0.25);
+        position: relative;
+      }
+
+      .module-icon-box::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 16px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        opacity: 0;
+        z-index: -1;
+        transition: opacity 0.3s ease;
+      }
+
+      .module-card:hover .module-icon-box::after {
+        opacity: 0.2;
+        animation: iconPulse 2s ease infinite;
+      }
+
+      @keyframes iconPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .module-tag {
+        padding: 5px 12px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+
+      .module-body h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 28px;
+        line-height: 1.3;
+      }
+
+      .module-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 24px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .module-action::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .module-action:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      .module-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);
+      }
+
+      .module-action span {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Footer */
+      .footer {
+        margin-top: auto;
+        padding: 28px 32px;
+        background: var(--bg-card);
+        border-top: 2px solid var(--border);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .footer-content {
+        max-width: 1600px;
+        margin: 0 auto;
+      }
+
+      .footer p + p {
+        margin-top: 4px;
+      }
+
+      /* Mobile Menu */
+      .menu-toggle {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent) 100%
+        );
+        color: white;
+        border: none;
+        border-radius: 50%;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: var(--shadow-xl);
+        z-index: 101;
+        transition: all 0.3s ease;
+      }
+
+      .menu-toggle:active {
+        transform: scale(0.95);
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .sidebar {
+          transform: translateX(-100%);
+          box-shadow: var(--shadow-xl);
+        }
+
+        .sidebar.active {
+          transform: translateX(0);
+        }
+
+        .main-wrapper {
+          margin-left: 0;
+        }
+
+        .menu-toggle {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .module-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .page-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 20px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .topbar {
+          padding: 16px 20px;
+        }
+
+        .topbar-left h1 {
+          font-size: 18px;
+        }
+
+        .content {
+          padding: 24px 20px;
+        }
+
+        .stats-bar {
+          gap: 16px;
+        }
+
+        .stat-value {
+          font-size: 20px;
+        }
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: var(--bg-main);
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-hover);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-light);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-wrapper">
+          <img
+            src="https://www.carlstahl.com/images/logo/CarlStahl_Logo_RGB.svg"
+            alt="Carl Stahl"
+            class="logo"
+          />
+        </div>
+        <div style="text-align: center">
+          <span class="system-badge">Calibration System</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-group">
+          <div class="nav-group-title">Operations</div>
+          <a href="#" class="nav-link active" onclick="return false;">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1ppzn8Qnfi9u_r1ACg9i1Yp5sk_gfyEtogqF03REy1FQ/edit?gid=0#gid=0"
+            target="_blank"
+            class="nav-link"
+          >
+            <span class="nav-icon">📋</span>
+            <span>Calibration Register</span>
+          </a>
+          <a
+            href="https://carlstahluae.github.io/calibration-portal/"
+            target="_blank"
+            class="nav-link"
+          >
+            <span class="nav-icon">🔍</span>
+            <span>Verification Portal</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Certificate Management</div>
+          <a
+            href="https://carlstahluae.github.io/calibration-portal-drive/"
+            target="_blank"
+            class="nav-link"
+          >
+            <span class="nav-icon">📤</span>
+            <span>Upload Certificates</span>
+          </a>
+          <a
+            href="https://carlstahlae-my.sharepoint.com/:f:/r/personal/qhse1_carlstahl_ae/Documents/Calibration%20%20-%20Certificate%20Template-2026?csf=1&web=1&e=mbLAeY"
+            target="_blank"
+            class="nav-link"
+          >
+            <span class="nav-icon">📝</span>
+            <span>Certificate Templates</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Tools</div>
+          <a
+            href="https://carlstahluae.github.io/calibration-scope/"
+            target="_blank"
+            class="nav-link"
+          >
+            <span class="nav-icon">🔬</span>
+            <span>Accreditation Scope</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Calibration Management System</h1>
+          <p class="topbar-subtitle">
+            Carl Stahl Safety & Security Consultancy
+          </p>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>System Active</span>
+          </div>
+          <div class="user-avatar">CS</div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="content">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>System Modules</h2>
+            <p>Access all calibration laboratory management modules</p>
+          </div>
+          <div class="stats-bar">
+            <div class="stat-item">
+              <div class="stat-value">5</div>
+              <div class="stat-label">Active Modules</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">2</div>
+              <div class="stat-label">Accreditations</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module Grid -->
+        <div class="module-grid">
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon-box">📋</div>
+              <div class="module-tag">Live</div>
+            </div>
+            <div class="module-body">
+              <h3>Calibration Register</h3>
+              <a
+                href="https://docs.google.com/spreadsheets/d/1ppzn8Qnfi9u_r1ACg9i1Yp5sk_gfyEtogqF03REy1FQ/edit?gid=0#gid=0"
+                target="_blank"
+                class="module-action"
+              >
+                <span>Access Register</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon-box">🔍</div>
+              <div class="module-tag">Public</div>
+            </div>
+            <div class="module-body">
+              <h3>Certificate Verification</h3>
+              <a
+                href="https://carlstahluae.github.io/calibration-portal/"
+                target="_blank"
+                class="module-action"
+              >
+                <span>Open Portal</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon-box">📤</div>
+              <div class="module-tag">Portal</div>
+            </div>
+            <div class="module-body">
+              <h3>Release Certificate to Portal</h3>
+              <a
+                href="https://carlstahluae.github.io/calibration-portal-drive/"
+                target="_blank"
+                class="module-action"
+              >
+                <span>Upload Files</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon-box">📝</div>
+              <div class="module-tag">Templates</div>
+            </div>
+            <div class="module-body">
+              <h3>Certificate Templates</h3>
+              <a
+                href="https://carlstahlae-my.sharepoint.com/:f:/r/personal/qhse1_carlstahl_ae/Documents/Calibration%20%20-%20Certificate%20Template-2026?csf=1&web=1&e=mbLAeY"
+                target="_blank"
+                class="module-action"
+              >
+                <span>View Templates</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon-box">🔬</div>
+              <div class="module-tag">Tool</div>
+            </div>
+            <div class="module-body">
+              <h3>Accreditation Scope Check</h3>
+              <a
+                href="https://carlstahluae.github.io/calibration-scope/"
+                target="_blank"
+                class="module-action"
+              >
+                <span>Check Scope</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-content">
+          <p>
+            <strong>Carl Stahl Safety and Security Consultancy</strong> |
+            Calibration Laboratory
+          </p>
+          <p>Accreditations: EIAC • ENAS | System Version 2.0</p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()">
+      ☰
+    </button>
+
+    <script>
+      function toggleMenu() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("active");
+      }
+
+      document.addEventListener("click", function (event) {
+        const sidebar = document.getElementById("sidebar");
+        const menuToggle = document.getElementById("menuToggle");
+
+        if (
+          window.innerWidth <= 1024 &&
+          sidebar.classList.contains("active") &&
+          !sidebar.contains(event.target) &&
+          !menuToggle.contains(event.target)
+        ) {
+          sidebar.classList.remove("active");
+        }
+      });
+    </script>
+  </body>
+</html>
