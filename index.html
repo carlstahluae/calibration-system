@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Carl Stahl - Calibration Management System</title>
+    <title>CSSSC Calibration Management System</title>
     <style>
       * {
         margin: 0;
@@ -25,18 +25,23 @@
         --border: #bfdbfe;
         --border-hover: #93c5fd;
         --shadow-sm: 0 1px 2px 0 rgba(30, 64, 175, 0.05);
-        --shadow: 0 1px 3px 0 rgba(30, 64, 175, 0.1),
+        --shadow:
+          0 1px 3px 0 rgba(30, 64, 175, 0.1),
           0 1px 2px -1px rgba(30, 64, 175, 0.1);
-        --shadow-md: 0 4px 6px -1px rgba(30, 64, 175, 0.1),
+        --shadow-md:
+          0 4px 6px -1px rgba(30, 64, 175, 0.1),
           0 2px 4px -2px rgba(30, 64, 175, 0.1);
-        --shadow-lg: 0 10px 15px -3px rgba(30, 64, 175, 0.1),
+        --shadow-lg:
+          0 10px 15px -3px rgba(30, 64, 175, 0.1),
           0 4px 6px -4px rgba(30, 64, 175, 0.1);
-        --shadow-xl: 0 20px 25px -5px rgba(30, 64, 175, 0.1),
+        --shadow-xl:
+          0 20px 25px -5px rgba(30, 64, 175, 0.1),
           0 8px 10px -6px rgba(30, 64, 175, 0.1);
       }
 
       body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           "Helvetica Neue", Arial, sans-serif;
         background: var(--bg-main);
         color: var(--text-primary);
@@ -506,7 +511,9 @@
         border-radius: 50%;
         background: rgba(255, 255, 255, 0.3);
         transform: translate(-50%, -50%);
-        transition: width 0.6s, height 0.6s;
+        transition:
+          width 0.6s,
+          height 0.6s;
       }
 
       .module-action:hover::before {
@@ -704,6 +711,14 @@
             <span class="nav-icon">📝</span>
             <span>Certificate Templates</span>
           </a>
+          <a
+            href="https://carlstahluae.github.io/calibration-database/"
+            target="_blank"
+            class="nav-link"
+          >
+            <span class="nav-icon">📈</span>
+            <span>Equipment Database</span>
+          </a>
         </div>
 
         <div class="nav-group">
@@ -748,7 +763,7 @@
           </div>
           <div class="stats-bar">
             <div class="stat-item">
-              <div class="stat-value">5</div>
+              <div class="stat-value">6</div>
               <div class="stat-label">Active Modules</div>
             </div>
             <div class="stat-item">
@@ -849,6 +864,24 @@
               </a>
             </div>
           </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon-box">📈</div>
+              <div class="module-tag">Equipment Monitoring</div>
+            </div>
+            <div class="module-body">
+              <h3>Internal Equipment Database</h3>
+              <a
+                href="https://carlstahluae.github.io/calibration-database/"
+                target="_blank"
+                class="module-action"
+              >
+                <span>Equipment Register</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
         </div>
       </main>
 
@@ -859,7 +892,7 @@
             <strong>Carl Stahl Safety and Security Consultancy</strong> |
             Calibration Laboratory
           </p>
-          <p>Accreditations: EIAC • ENAS | System Version 2.0</p>
+          <p>Accreditations: EIAC • ENAS | System Version 3.0</p>
         </div>
       </footer>
     </div>
